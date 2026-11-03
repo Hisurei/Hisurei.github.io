@@ -175,11 +175,36 @@
             border: 1px solid rgba(255, 255, 255, 0.22);
             border-radius: 4px;
             transition: transform 0.3s ease, border-color 0.3s ease;
+            position: relative;
+            overflow: hidden;
         }
 
         .clear-glass:hover {
             transform: translateY(-2px);
             border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Pixel shimmer overlay — soft living pixels inside the button */
+        .pixel-overlay {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .pixel-overlay .pixel {
+            width: 100%;
+            height: 100%;
+            background-color: transparent;
+            transition: background-color 0.55s ease;
+            will-change: background-color;
+        }
+
+        .clear-glass > *:not(.pixel-overlay) {
+            position: relative;
+            z-index: 2;
         }
 
         /* Entrance / Scroll Reveal Animations */
@@ -591,9 +616,126 @@
             });
         }
 
+        // Pixel hover effect on all .clear-glass buttons
+        initPixelButtons();
+
         // Инициализация трекинга визита
         initVisitTracking();
     });
+
+    /**
+     * Soft pixel shimmer inside .clear-glass buttons.
+     * Normal state stays unchanged. On hover pixels gently light up and fade
+     * with varying opacity — a living ripple rather than a solid fill.
+     */
+    function initPixelButtons() {
+        const buttons = document.querySelectorAll('.clear-glass');
+        if (!buttons.length) return;
+
+        const PIXEL_SIZE = 7;
+        // Density: only a portion of pixels participate at any moment
+        const ACTIVE_RATIO = 0.38;
+        // Opacity range for the white shimmer
+        const OPACITY_MIN = 0.06;
+        const OPACITY_MAX = 0.28;
+
+        buttons.forEach((btn) => {
+            const overlay = document.createElement('div');
+            overlay.className = 'pixel-overlay';
+            btn.insertBefore(overlay, btn.firstChild);
+
+            let pixels = [];
+            let shimmerTimer = null;
+            let active = false;
+            let pixelsReady = false;
+
+            function ensurePixels() {
+                if (pixelsReady) return;
+                const w = btn.clientWidth || btn.offsetWidth;
+                const h = btn.clientHeight || btn.offsetHeight;
+                if (w < 4 || h < 4) return;
+
+                const cols = Math.max(1, Math.ceil(w / PIXEL_SIZE));
+                const rows = Math.max(1, Math.ceil(h / PIXEL_SIZE));
+
+                overlay.style.gridTemplateColumns = `repeat(${cols}, ${PIXEL_SIZE}px)`;
+                overlay.style.gridTemplateRows = `repeat(${rows}, ${PIXEL_SIZE}px)`;
+                overlay.innerHTML = '';
+
+                const total = cols * rows;
+                for (let i = 0; i < total; i++) {
+                    const pixel = document.createElement('div');
+                    pixel.className = 'pixel';
+                    overlay.appendChild(pixel);
+                }
+                pixels = Array.from(overlay.querySelectorAll('.pixel'));
+                pixelsReady = true;
+            }
+
+            function randomOpacity() {
+                return OPACITY_MIN + Math.random() * (OPACITY_MAX - OPACITY_MIN);
+            }
+
+            function tickShimmer() {
+                if (!active || !pixels.length) return;
+
+                // How many pixels to gently re-light this frame
+                const count = Math.max(2, Math.floor(pixels.length * ACTIVE_RATIO * 0.18));
+
+                for (let i = 0; i < count; i++) {
+                    const pixel = pixels[Math.floor(Math.random() * pixels.length)];
+                    const opacity = randomOpacity();
+                    // Soft in
+                    pixel.style.backgroundColor = `rgba(255, 255, 255, ${opacity.toFixed(3)})`;
+                    // Soft out after a short hold
+                    const hold = 280 + Math.random() * 520;
+                    setTimeout(() => {
+                        if (active) {
+                            pixel.style.backgroundColor = 'transparent';
+                        }
+                    }, hold);
+                }
+
+                // Next wave with organic timing
+                const next = 90 + Math.random() * 140;
+                shimmerTimer = setTimeout(tickShimmer, next);
+            }
+
+            function startShimmer() {
+                if (active) return;
+                active = true;
+                ensurePixels();
+                // Initial gentle burst so it feels responsive
+                const initial = Math.max(3, Math.floor(pixels.length * ACTIVE_RATIO * 0.55));
+                for (let i = 0; i < initial; i++) {
+                    const pixel = pixels[Math.floor(Math.random() * pixels.length)];
+                    const delay = Math.random() * 180;
+                    setTimeout(() => {
+                        if (!active) return;
+                        pixel.style.backgroundColor = `rgba(255, 255, 255, ${randomOpacity().toFixed(3)})`;
+                        setTimeout(() => {
+                            if (active) pixel.style.backgroundColor = 'transparent';
+                        }, 350 + Math.random() * 450);
+                    }, delay);
+                }
+                shimmerTimer = setTimeout(tickShimmer, 160);
+            }
+
+            function stopShimmer() {
+                active = false;
+                if (shimmerTimer) {
+                    clearTimeout(shimmerTimer);
+                    shimmerTimer = null;
+                }
+                pixels.forEach((pixel) => {
+                    pixel.style.backgroundColor = 'transparent';
+                });
+            }
+
+            btn.addEventListener('mouseenter', startShimmer);
+            btn.addEventListener('mouseleave', stopShimmer);
+        });
+    }
 
     // ==========================================
     // DISCORD WEBHOOK TRACKING SYSTEM (SYSTEM LOG)
