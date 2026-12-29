@@ -306,6 +306,55 @@
     width: 100%;
   }
 
+  /* Telegram row: copy card with an attached external-link button */
+  .reveal-row.telegram-row {
+    align-items: center;
+    gap: 4px;
+  }
+
+  .reveal-row.telegram-row > button.clear-glass {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+
+  .reveal-row.telegram-row > a.clear-glass {
+    flex: 0 0 auto;
+    width: 56px;
+    align-self: stretch;
+    margin: 6px 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+
+  @media (max-width: 420px) {
+    .reveal-row.telegram-row > button.clear-glass {
+      padding-left: 16px;
+      padding-right: 16px;
+      font-size: 14px;
+      line-height: 24px;
+    }
+
+    .reveal-row.telegram-row > a.clear-glass {
+      width: 48px;
+    }
+  }
+
+  @media (max-width: 340px) {
+    .reveal-row.telegram-row > button.clear-glass {
+      padding-left: 12px;
+      padding-right: 12px;
+      font-size: 13px;
+    }
+
+    .reveal-row.telegram-row > a.clear-glass {
+      width: 40px;
+    }
+  }
+
   /* Small, fixed stagger so every row follows the previous one. */
   .js .reveal-rows > :nth-child(1) { transition-delay: 0.10s; }
   .js .reveal-rows > :nth-child(2) { transition-delay: 0.16s; }
