@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <script src="js/no-fouc.js"></script>
+    <script>document.documentElement.classList.add('js')</script>
     <title>Hello</title>
     <link rel="icon" href="assets/bebebe67.png" sizes="64x64" type="image/png"/>
     <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png"/>
@@ -11,10 +11,10 @@
     <!-- Japanese webfont (local katakana subset): preload for hero title -->
     <link rel="preload" href="fonts/shippori-mincho-v17-japanese-regular.woff2" as="font" type="font/woff2" crossorigin/>
 
-    <!-- Local Compiled Tailwind & Fonts CSS -->
+    <!-- Hand-written minimal CSS (no build step) -->
     <link rel="stylesheet" href="css/styles.css"/>
 
-    <!-- Local Modular Scripts (deferred) -->
+    <!-- Local modular scripts (deferred, minified) -->
     <script src="js/typewriter-title.js" defer></script>
     <script src="js/ambient-parallax.js" defer></script>
     <script src="js/copy-to-clipboard.js" defer></script>
@@ -22,7 +22,7 @@
     <script src="js/pixel-hover.js" defer></script>
     <script src="js/tracking.js" defer></script>
 </head>
-<body class="font-body-md text-on-surface min-h-screen flex flex-col selection:bg-primary-container selection:text-on-primary-container">
+<body>
 <div class="ambient-bg" aria-hidden="true">
     <div class="ambient-parallax">
         <div class="aura-orbit">
@@ -44,147 +44,147 @@
 </div>
 
 <!-- Main Content Area -->
-<main class="main-content flex-grow flex flex-col justify-start items-center relative z-10 w-full pb-32">
+<main class="main-content">
     <!-- Hero Section -->
-    <div class="max-w-[1200px] w-full px-margin-mobile md:px-margin-desktop flex flex-col items-center justify-center text-center mb-10 relative z-20 fade-in-up">
+    <div class="hero fade-in-up">
         <div class="hero-title-block">
             <!-- Japanese Title -->
-            <h1 lang="ja" class="font-japanese text-on-surface font-normal drop-shadow-[0_0_30px_rgba(227,226,229,0.2)] select-none">
+            <h1 lang="ja">
                 ヒスレイ
             </h1>
             <!-- Romaji Subtitle -->
-            <p class="hero-romaji font-label-sm text-on-surface-variant uppercase font-light opacity-60 select-none">
+            <p class="hero-romaji">
                 hisurei
             </p>
         </div>
     </div>
 
     <!-- Intro Text Section -->
-    <div class="w-full max-w-[430px] px-margin-mobile text-center mb-16 fade-in-up">
-        <p class="font-light text-on-surface/80 leading-loose my-stack-lg text-sm">
-            <span class="text-base font-medium text-on-surface block mb-1">Hello,</span>
+    <div class="intro fade-in-up">
+        <p>
+            <span>Hello,</span>
             these are just links to my profiles that I decided to gather in one place for convenience.
         </p>
     </div>
 
     <!-- Centered Content Column -->
-    <div class="w-full max-w-[430px] px-margin-mobile flex flex-col gap-16 relative z-20">
+    <div class="content">
         <!-- SECTION 01 — CONTACT -->
-        <section class="flex flex-col gap-6">
-            <div class="reveal-head flex flex-col items-center justify-center w-full gap-1">
-                <div class="relative flex items-center justify-center gap-4 w-full">
-                    <div class="h-px flex-grow section-divider"></div>
-                    <div class="relative flex items-center justify-center">
-                        <h2 class="font-headline-md tracking-[0.2em] text-on-surface/80 uppercase text-sm text-center ml-[0.2em]">Contact</h2>
+        <section class="section">
+            <div class="reveal-head">
+                <div class="section-heading">
+                    <div class="section-divider"></div>
+                    <div class="section-title">
+                        <h2>Contact</h2>
                     </div>
-                    <div class="h-px flex-grow section-divider"></div>
+                    <div class="section-divider"></div>
                 </div>
-                <span lang="ja" class="font-japanese text-[10px] opacity-40 font-light uppercase tracking-widest">コンタクト</span>
+                <span lang="ja" class="section-jp">コンタクト</span>
             </div>
 
-            <div class="reveal-rows flex flex-col gap-4">
+            <div class="reveal-rows">
                 <!-- Discord Card -->
                 <div class="reveal-row">
-                    <button type="button" class="clear-glass w-full text-left p-6 flex justify-between items-center cursor-pointer select-none" data-copy="hisurei" aria-label="Copy Discord username hisurei">
-                        <span class="font-body-lg text-on-surface">Discord</span>
-                        <span class="flex items-center gap-2 text-on-surface-variant">
-                            <span class="font-body-md copy-target transition-colors duration-200">hisurei</span>
-                            <img src="assets/copy-svgrepo-com.svg" alt="" aria-hidden="true" width="16" height="16" class="w-4 h-4 opacity-50"/>
+                    <button type="button" class="clear-glass card-contact" data-copy="hisurei" aria-label="Copy Discord username hisurei">
+                        <span class="card-title">Discord</span>
+                        <span class="card-value">
+                            <span class="copy-target">hisurei</span>
+                            <img src="assets/copy-svgrepo-com.svg" alt="" aria-hidden="true" width="16" height="16"/>
                         </span>
                     </button>
                 </div>
 
                 <!-- Telegram Card -->
                 <div class="reveal-row telegram-row">
-                    <button type="button" class="clear-glass w-full text-left p-6 flex justify-between items-center cursor-pointer select-none" data-copy="@MesseejiBot" aria-label="Copy Telegram username @MesseejiBot">
-                        <span class="font-body-lg text-on-surface">Telegram</span>
-                        <span class="flex items-center gap-2 text-on-surface-variant">
-                            <span class="font-body-md copy-target transition-colors duration-200">@MesseejiBot</span>
-                            <img src="assets/copy-svgrepo-com.svg" alt="" aria-hidden="true" width="16" height="16" class="w-4 h-4 opacity-50"/>
+                    <button type="button" class="clear-glass card-contact" data-copy="@MesseejiBot" aria-label="Copy Telegram username @MesseejiBot">
+                        <span class="card-title">Telegram</span>
+                        <span class="card-value">
+                            <span class="copy-target">@MesseejiBot</span>
+                            <img src="assets/copy-svgrepo-com.svg" alt="" aria-hidden="true" width="16" height="16"/>
                         </span>
                     </button>
                     <a class="clear-glass telegram-link" href="https://t.me/MesseejiBot" target="_blank" rel="noopener noreferrer" aria-label="Open @MesseejiBot in Telegram">
-                        <img src="assets/arrow-up-right.svg" alt="" aria-hidden="true" width="16" height="16" class="w-4 h-4 opacity-50"/>
+                        <img src="assets/arrow-up-right.svg" alt="" aria-hidden="true" width="16" height="16"/>
                     </a>
                 </div>
             </div>
         </section>
 
         <!-- SECTION 02 — PLATFORMS -->
-        <section class="flex flex-col gap-6">
-            <div class="reveal-head flex flex-col items-center justify-center w-full gap-1">
-                <div class="relative flex items-center justify-center gap-4 w-full">
-                    <div class="h-px flex-grow section-divider"></div>
-                    <div class="relative flex items-center justify-center">
-                        <h2 class="font-headline-md tracking-[0.2em] text-on-surface/80 uppercase text-sm text-center ml-[0.2em]">Platforms</h2>
+        <section class="section">
+            <div class="reveal-head">
+                <div class="section-heading">
+                    <div class="section-divider"></div>
+                    <div class="section-title">
+                        <h2>Platforms</h2>
                     </div>
-                    <div class="h-px flex-grow section-divider"></div>
+                    <div class="section-divider"></div>
                 </div>
-                <span lang="ja" class="font-japanese text-[10px] opacity-40 font-light uppercase tracking-widest">プラットフォーム</span>
+                <span lang="ja" class="section-jp">プラットフォーム</span>
             </div>
 
-            <div class="reveal-rows grid grid-cols-2 gap-4">
+            <div class="reveal-rows grid">
                 <!-- 1. Steam -->
                 <div class="reveal-row">
-                    <a class="clear-glass p-6 flex flex-col items-center justify-center aspect-square group" href="https://steamcommunity.com/id/hisurei/" rel="noopener noreferrer" target="_blank">
-                        <img src="assets/steam-icon.svg" alt="Steam" width="24" height="24" class="w-6 h-6 mb-3 opacity-80 object-contain"/>
-                        <h3 class="font-headline-md text-lg text-on-surface text-center">Steam</h3>
+                    <a class="clear-glass card-platform" href="https://steamcommunity.com/id/hisurei/" rel="noopener noreferrer" target="_blank">
+                        <img src="assets/steam-icon.svg" alt="Steam" width="24" height="24"/>
+                        <h3>Steam</h3>
                     </a>
                 </div>
 
                 <!-- 2. TikTok -->
                 <div class="reveal-row">
-                    <a class="clear-glass p-6 flex flex-col items-center justify-center aspect-square group" href="https://www.tiktok.com/@hisurei" rel="noopener noreferrer" target="_blank">
-                        <img src="assets/tiktok-icon.svg" alt="TikTok" width="24" height="24" class="w-6 h-6 mb-3 opacity-80 object-contain"/>
-                        <h3 class="font-headline-md text-lg text-on-surface text-center">TikTok</h3>
+                    <a class="clear-glass card-platform" href="https://www.tiktok.com/@hisurei" rel="noopener noreferrer" target="_blank">
+                        <img src="assets/tiktok-icon.svg" alt="TikTok" width="24" height="24"/>
+                        <h3>TikTok</h3>
                     </a>
                 </div>
 
                 <!-- 3. Spotify -->
                 <div class="reveal-row">
-                    <a class="clear-glass p-6 flex flex-col items-center justify-center aspect-square group" href="https://open.spotify.com/user/3166gqe2dvc5suvpmiq7iogbgoay?si=e8463ccd0d714970" rel="noopener noreferrer" target="_blank">
-                        <img src="assets/spotify-icon.svg" alt="Spotify" width="24" height="24" class="w-6 h-6 mb-3 opacity-80 object-contain"/>
-                        <h3 class="font-headline-md text-lg text-on-surface text-center">Spotify</h3>
+                    <a class="clear-glass card-platform" href="https://open.spotify.com/user/3166gqe2dvc5suvpmiq7iogbgoay?si=e8463ccd0d714970" rel="noopener noreferrer" target="_blank">
+                        <img src="assets/spotify-icon.svg" alt="Spotify" width="24" height="24"/>
+                        <h3>Spotify</h3>
                     </a>
                 </div>
 
                 <!-- 4. Shikimori -->
                 <div class="reveal-row">
-                    <a class="clear-glass p-6 flex flex-col items-center justify-center aspect-square group" href="https://shikimori.io/Hisurei" rel="noopener noreferrer" target="_blank">
-                        <img src="assets/shikimori-icon.svg" alt="Shikimori" width="24" height="24" class="w-6 h-6 mb-3 opacity-80 object-contain"/>
-                        <h3 class="font-headline-md text-lg text-on-surface text-center">Shikimori</h3>
+                    <a class="clear-glass card-platform" href="https://shikimori.io/Hisurei" rel="noopener noreferrer" target="_blank">
+                        <img src="assets/shikimori-icon.svg" alt="Shikimori" width="24" height="24"/>
+                        <h3>Shikimori</h3>
                     </a>
                 </div>
 
                 <!-- 5. IMDb -->
                 <div class="reveal-row">
-                    <a class="clear-glass p-6 flex flex-col items-center justify-center aspect-square group" href="https://www.imdb.com/user/p.vn5lh46o7dgweepljpyvhb2bjy?ref_=ext_shr_lnk" rel="noopener noreferrer" target="_blank">
-                        <img src="assets/imdb-icon.svg" alt="IMDb" width="24" height="24" class="w-6 h-6 mb-3 opacity-80 object-contain"/>
-                        <h3 class="font-headline-md text-lg text-on-surface text-center">IMDb</h3>
+                    <a class="clear-glass card-platform" href="https://www.imdb.com/user/p.vn5lh46o7dgweepljpyvhb2bjy?ref_=ext_shr_lnk" rel="noopener noreferrer" target="_blank">
+                        <img src="assets/imdb-icon.svg" alt="IMDb" width="24" height="24"/>
+                        <h3>IMDb</h3>
                     </a>
                 </div>
 
                 <!-- 6. X -->
                 <div class="reveal-row">
-                    <a class="clear-glass p-6 flex flex-col items-center justify-center aspect-square group" href="https://x.com/Hisureii" rel="noopener noreferrer" target="_blank">
-                        <img src="assets/x-icon.svg" alt="X" width="24" height="24" class="w-6 h-6 mb-3 opacity-80 object-contain"/>
-                        <h3 class="font-headline-md text-lg text-on-surface text-center">X</h3>
+                    <a class="clear-glass card-platform" href="https://x.com/Hisureii" rel="noopener noreferrer" target="_blank">
+                        <img src="assets/x-icon.svg" alt="X" width="24" height="24"/>
+                        <h3>X</h3>
                     </a>
                 </div>
 
                 <!-- 7. YouTube -->
                 <div class="reveal-row">
-                    <a class="clear-glass p-6 flex flex-col items-center justify-center aspect-square group" href="https://www.youtube.com/@Hisurei" rel="noopener noreferrer" target="_blank">
-                        <img src="assets/youtube-icon.svg" alt="YouTube" width="24" height="24" class="w-6 h-6 mb-3 opacity-80 object-contain"/>
-                        <h3 class="font-headline-md text-lg text-on-surface text-center">YouTube</h3>
+                    <a class="clear-glass card-platform" href="https://www.youtube.com/@Hisurei" rel="noopener noreferrer" target="_blank">
+                        <img src="assets/youtube-icon.svg" alt="YouTube" width="24" height="24"/>
+                        <h3>YouTube</h3>
                     </a>
                 </div>
 
                 <!-- 8. Twitch -->
                 <div class="reveal-row">
-                    <a class="clear-glass p-6 flex flex-col items-center justify-center aspect-square group" href="https://www.twitch.tv/hisurei" rel="noopener noreferrer" target="_blank">
-                        <img src="assets/twitch-icon.svg" alt="Twitch" width="24" height="24" class="w-6 h-6 mb-3 opacity-80 object-contain"/>
-                        <h3 class="font-headline-md text-lg text-on-surface text-center">Twitch</h3>
+                    <a class="clear-glass card-platform" href="https://www.twitch.tv/hisurei" rel="noopener noreferrer" target="_blank">
+                        <img src="assets/twitch-icon.svg" alt="Twitch" width="24" height="24"/>
+                        <h3>Twitch</h3>
                     </a>
                 </div>
             </div>
