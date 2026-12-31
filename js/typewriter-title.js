@@ -4,7 +4,7 @@
  * Automatically pauses when the tab is hidden to avoid unnecessary timers.
  */
 (function initTypewriterTitle() {
-    const FULL_TEXT = 'Hisurei';
+    const FULL_TEXT = 'Hello';
     const EMPTY_TITLE = '|'; // Non-empty placeholder so browsers do not display the raw URL.
     const TYPE_SPEED = 200;
     const DELETE_SPEED = 100;

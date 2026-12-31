@@ -31,9 +31,16 @@
     // ---------------------------------------------------------------------
     // Tunables (CSS pixels and milliseconds)
     // ---------------------------------------------------------------------
-    const PIXEL_SIZE = 7;
+    const COARSE_POINTER =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(pointer: coarse)').matches;
+    const DESKTOP_PIXEL_SIZE = 7;
+    const TOUCH_PIXEL_SIZE = 4; // ~40% smaller than desktop
     const PIXEL_GAP = 0;
-    const PIXEL_STRIDE = PIXEL_SIZE + PIXEL_GAP;
+    let activePixelSize = COARSE_POINTER ? TOUCH_PIXEL_SIZE : DESKTOP_PIXEL_SIZE;
+
+    // Touch presses only fire the wave after a clean tap (no scroll/swipe).
+    const TAP_MOVE_TOLERANCE = 9;
 
     // Hover / proximity circles
     const HOVER_RADIUS = 80;
@@ -115,7 +122,7 @@
     }
 
     /**
-     * Backing-store scale, capped at 2 so 7 CSS px stays crisp without
+     * Backing-store scale, capped at 2 so the pixel size stays crisp without
      * exploding the grid on very high-density displays.
      * @returns {number}
      */
@@ -177,6 +184,7 @@
      * @property {number} cssW
      * @property {number} cssH
      * @property {number} dpr
+     * @property {number} pixelSize
      * @property {number} cols
      * @property {number} rows
      * @property {Int32Array} x0s - device-pixel columns
@@ -232,6 +240,7 @@
             cssW: 0,
             cssH: 0,
             dpr: 1,
+            pixelSize: activePixelSize,
             cols: 0,
             rows: 0,
             x0s: new Int32Array(0),
@@ -270,6 +279,8 @@
         }
 
         const dpr = currentDpr();
+        const pixelSize = activePixelSize;
+        const pixelStride = pixelSize + PIXEL_GAP;
         const bw = Math.max(1, Math.round(cssW * dpr));
         const bh = Math.max(1, Math.round(cssH * dpr));
 
@@ -278,6 +289,7 @@
             state.cssW === cssW &&
             state.cssH === cssH &&
             state.dpr === dpr &&
+            state.pixelSize === pixelSize &&
             state.canvas.width === bw &&
             state.canvas.height === bh
         ) {
@@ -288,11 +300,12 @@
         state.cssW = cssW;
         state.cssH = cssH;
         state.dpr = dpr;
+        state.pixelSize = pixelSize;
         state.canvas.width = bw;
         state.canvas.height = bh;
 
-        const cols = Math.max(1, Math.ceil(cssW / PIXEL_STRIDE));
-        const rows = Math.max(1, Math.ceil(cssH / PIXEL_STRIDE));
+        const cols = Math.max(1, Math.ceil(cssW / pixelStride));
+        const rows = Math.max(1, Math.ceil(cssH / pixelStride));
         state.cols = cols;
         state.rows = rows;
 
@@ -302,12 +315,12 @@
         const y1s = new Int32Array(rows);
 
         for (let c = 0; c < cols; c++) {
-            x0s[c] = Math.min(bw, Math.round(c * PIXEL_STRIDE * dpr));
-            x1s[c] = Math.min(bw, Math.round((c * PIXEL_STRIDE + PIXEL_SIZE) * dpr));
+            x0s[c] = Math.min(bw, Math.round(c * pixelStride * dpr));
+            x1s[c] = Math.min(bw, Math.round((c * pixelStride + pixelSize) * dpr));
         }
         for (let r = 0; r < rows; r++) {
-            y0s[r] = Math.min(bh, Math.round(r * PIXEL_STRIDE * dpr));
-            y1s[r] = Math.min(bh, Math.round((r * PIXEL_STRIDE + PIXEL_SIZE) * dpr));
+            y0s[r] = Math.min(bh, Math.round(r * pixelStride * dpr));
+            y1s[r] = Math.min(bh, Math.round((r * pixelStride + pixelSize) * dpr));
         }
         state.x0s = x0s;
         state.x1s = x1s;
@@ -321,8 +334,8 @@
                 cells.push({
                     col: c,
                     row: r,
-                    cx: c * PIXEL_STRIDE + PIXEL_SIZE / 2,
-                    cy: r * PIXEL_STRIDE + PIXEL_SIZE / 2,
+                    cx: c * pixelStride + pixelSize / 2,
+                    cy: r * pixelStride + pixelSize / 2,
                     phase: 0,
                     alpha: 0,
                     targetAlpha: 0,
@@ -847,6 +860,7 @@
         running = false;
         lastFrame = 0;
         pointer.inside = false;
+        pendingTouchPress = null;
 
         for (let s = 0; s < states.length; s++) {
             const state = states[s];
@@ -863,9 +877,39 @@
     // Event handling
     // ---------------------------------------------------------------------
     /**
+     * Coarse pointers and touch pointer events use the mobile/touch behaviour.
+     * @param {PointerEvent} event
+     * @returns {boolean}
+     */
+    function isTouchInput(event) {
+        return COARSE_POINTER || event.pointerType === 'touch';
+    }
+
+    /** Switches the pixel grid to the smaller touch size on first touch. */
+    function activateTouchPixelSize() {
+        if (activePixelSize === TOUCH_PIXEL_SIZE) return;
+        activePixelSize = TOUCH_PIXEL_SIZE;
+        for (let s = 0; s < states.length; s++) {
+            syncCardSize(states[s]);
+        }
+        refreshTargets();
+    }
+
+    /** @type {{ pointerId: number, x: number, y: number } | null} */
+    let pendingTouchPress = null;
+
+    /**
      * @param {PointerEvent} event
      */
     function onPointerMove(event) {
+        if (pendingTouchPress && event.pointerId === pendingTouchPress.pointerId) {
+            const dx = event.clientX - pendingTouchPress.x;
+            const dy = event.clientY - pendingTouchPress.y;
+            // A finger that travels while down is scrolling/swiping, not tapping.
+            if (Math.hypot(dx, dy) > TAP_MOVE_TOLERANCE) {
+                pendingTouchPress = null;
+            }
+        }
         pointer.x = event.clientX;
         pointer.y = event.clientY;
         pointer.inside = true;
@@ -885,13 +929,45 @@
      */
     function onPointerDown(event) {
         if (event.button !== 0) return;
-        launchWaves(event.clientX, event.clientY);
+
+        if (!isTouchInput(event)) {
+            // Desktop: keep the global press wave exactly as before.
+            launchWaves(event.clientX, event.clientY);
+            return;
+        }
+
+        activateTouchPixelSize();
+        pendingTouchPress = null;
+        if (event.isPrimary === false) return;
+
+        // Touch/coarse: only presses that land on a card/button may wave.
+        const target = event.target;
+        const card = target instanceof Element ? target.closest('.clear-glass') : null;
+        if (!card) return;
+
+        pendingTouchPress = {
+            pointerId: event.pointerId,
+            x: event.clientX,
+            y: event.clientY
+        };
     }
 
     /**
      * @param {PointerEvent} event
      */
     function onPointerEnd(event) {
+        if (pendingTouchPress && event.pointerId === pendingTouchPress.pointerId) {
+            const press = pendingTouchPress;
+            pendingTouchPress = null;
+
+            if (event.type === 'pointerup') {
+                const dx = event.clientX - press.x;
+                const dy = event.clientY - press.y;
+                if (dx * dx + dy * dy <= TAP_MOVE_TOLERANCE * TAP_MOVE_TOLERANCE) {
+                    launchWaves(event.clientX, event.clientY);
+                }
+            }
+        }
         if (event.pointerType === 'touch') onPointerLeave();
     }
 
@@ -912,6 +988,7 @@
     }
 
     function onScroll() {
+        pendingTouchPress = null;
         refreshTargets();
         if (needsLoop()) startLoop();
     }
@@ -936,9 +1013,12 @@
     );
     document.addEventListener('pointerup', onPointerEnd, { passive: true });
     document.addEventListener('pointercancel', onPointerEnd, { passive: true });
-    window.addEventListener('blur', onPointerLeave);
+    window.addEventListener('blur', () => {
+        pendingTouchPress = null;
+        onPointerLeave();
+    });
 
-    // Global press wave (on a card or anywhere within WAVE_REACH of it).
+    // Press wave (desktop: anywhere within WAVE_REACH; touch: confirmed tap on a card).
     document.addEventListener('pointerdown', onPointerDown, { passive: true });
     document.addEventListener('keydown', onKeyDown);
 
