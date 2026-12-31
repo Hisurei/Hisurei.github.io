@@ -1,0 +1,15 @@
+{
+  "name": "metricmint-relay",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker relay: site visit and click events -> Telegram @MetricMint_Bot",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}
